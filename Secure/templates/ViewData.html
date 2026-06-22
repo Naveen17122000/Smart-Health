@@ -1,0 +1,111 @@
+{% load static %}
+<html>
+<head>
+<title>SMART HEALTH CONSULTING ONLINE SYSTEM USING BLOCKCHAIN</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link href="{% static 'style.css' %}" rel="stylesheet" type="text/css" />
+<script language="javascript">
+	function validate(formObj)
+	{
+	if(formObj.t1.value.length==0)
+	{
+	alert("Please Enter search data");
+	formObj.t1.focus();
+	return false;
+	}
+	formObj.actionUpdateData.value="update";
+	return true;
+	}
+	</script>
+	 <script language="javascript" type="text/javascript" src="datetimepicker.js">
+</script>
+</head>
+<body>
+<div class="main">
+  <div class="main_resize">
+    <div class="header">
+      <div class="logo">
+        <h1><span>SSMART HEALTH CONSULTING ONLINE SYSTEM USING BLOCKCHAIN</span><small></small></h1>
+      </div>
+    </div>
+    <div class="content">
+      <div class="content_bg">
+        <div class="menu_nav">
+        <ul>
+          
+      <li><a href="{% url 'ConsultationHistory' %}">Consultation History</a></li>
+      <li><a href="{% url 'index' %}">Logout</a></li>
+          </ul>
+        </div>
+  
+      				<center>
+  
+	 <br/>
+   {% if message %}
+     <font size="3" color="red"><center>{{ message }}</center></font>
+   {% endif %}
+	{{ data|safe }}
+
+  {% if patient %}
+  <div class="chat-panel">
+    <h2>Start or Continue a Consultation</h2>
+    {% if doctors %}
+      <table border="1" align="center" width="100%">
+        <tr>
+          <th>Doctor / Hospital</th>
+          <th>Availability</th>
+          <th>Chat</th>
+        </tr>
+        {% for doctor in doctors %}
+          <tr>
+            <td>{{ doctor.display_name }}</td>
+            <td>
+              {% if doctor.is_available %}
+                <span class="status-online">Online</span>
+              {% else %}
+                <span class="status-offline">Offline - chatbot will assist</span>
+              {% endif %}
+            </td>
+            <td>
+              <a class="chat-button" href="{% url 'StartConsultation' patient.patient_id doctor.name %}">
+                {% if doctor.consultation %}Continue Chat{% else %}Start Chat{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No doctor access is configured for this patient profile.</p>
+    {% endif %}
+  </div>
+
+  <div class="chat-panel">
+    <h2>Consultation History</h2>
+    {% if consultations %}
+      <table border="1" align="center" width="100%">
+        <tr>
+          <th>Doctor / Hospital</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Last Updated</th>
+          <th>Open</th>
+        </tr>
+        {% for consultation in consultations %}
+          <tr>
+            <td>{{ consultation.doctor_name }}</td>
+            <td>{{ consultation.get_status_display }}</td>
+            <td>{{ consultation.created_at }}</td>
+            <td>{{ consultation.updated_at }}</td>
+            <td><a class="chat-button" href="{% url 'PatientConsultation' consultation.id %}">View</a></td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No consultation messages yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+				
+					
+	</body>
+</html>

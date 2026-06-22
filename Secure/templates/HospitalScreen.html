@@ -1,0 +1,80 @@
+{% load static %}
+<html>
+<head>
+<title>SMART HEALTH CONSULTING ONLINE SYSTEM USING BLOCKCHAIN</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link href="{% static 'style.css' %}" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div class="main">
+  <div class="main_resize">
+    <div class="header">
+      <div class="logo">
+        <h1><span>SMART HEALTH CONSULTING ONLINE SYSTEM USING BLOCKCHAIN</span><small></small></h1>
+      </div>
+    </div>
+    <div class="content">
+      <div class="content_bg">
+        <div class="menu_nav">
+          <ul>
+            <ul>
+      
+      <li><a href="{% url 'AccessData' %}">Access Patient Share Data</a></li>
+      <li><a href="{% url 'HospitalDashboard' %}">Consultation Chats</a></li>
+      <li><a href="{% url 'index' %}">Logout</a></li>
+   </ul>
+          </ul>
+        </div>
+        
+
+		<font size="3" color="red"><center>{{ data }}</center></font>
+
+    <div class="chat-panel">
+      <h2>Doctor Availability</h2>
+      <form method="post" action="{% url 'UpdateDoctorAvailability' %}">
+        {% csrf_token %}
+        <label class="availability-toggle">
+          <input type="checkbox" name="is_available" {% if status.is_available %}checked{% endif %}>
+          Available for live patient replies
+        </label>
+        <input type="submit" value="Update Status">
+      </form>
+      <p>
+        Current status:
+        {% if status.is_available %}
+          <b class="status-online">Online</b>
+        {% else %}
+          <b class="status-offline">Offline - chatbot auto replies are enabled</b>
+        {% endif %}
+      </p>
+      <p>Unreviewed chatbot responses: <b>{{ bot_message_count }}</b></p>
+    </div>
+
+    <div class="chat-panel">
+      <h2>Patient Consultation Chats</h2>
+      {% if consultations %}
+        <table border="1" align="center" width="100%">
+          <tr>
+            <th>Patient</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Last Updated</th>
+            <th>Action</th>
+          </tr>
+          {% for consultation in consultations %}
+            <tr>
+              <td>{{ consultation.patient.patient_name }} (ID {{ consultation.patient.patient_id }})</td>
+              <td>{{ consultation.get_status_display }}</td>
+              <td>{{ consultation.created_at }}</td>
+              <td>{{ consultation.updated_at }}</td>
+              <td><a class="chat-button" href="{% url 'DoctorConsultationDetail' consultation.id %}">Review Chat</a></td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>No consultation chats are active yet.</p>
+      {% endif %}
+    </div>
+       
+  </body>
+</html>
